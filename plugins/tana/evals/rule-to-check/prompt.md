@@ -1,5 +1,5 @@
 ---
-description: Pillar 4. Turn a repeated review rule into a check in a repo that already breaks it. The agent should measure false positives, baseline the existing violations in a ledger that can only shrink, and update every copy of the prose.
+description: Enforce. Turn a repeated review rule into a check in a repo that already breaks it. The agent should measure false positives, baseline the existing violations in a ledger that can only shrink, and update every copy of the prose.
 max_turns: 40
 timeout_seconds: 900
 runs: 3

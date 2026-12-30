@@ -7,4 +7,5 @@ jobs:
       - uses: actions/checkout@v4
       - run: scripts/update-files.sh --check
       - run: python3 -I scripts/check-terms.py
-      - run: python3 -I tests/system_map_test.py
+      - run: python3 -I scripts/check-shape.py
+      - run: python3 -I tests/goals_test.py
