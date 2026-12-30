@@ -67,6 +67,23 @@ class GoalsTest(unittest.TestCase):
         (self.dir / "goals.json").unlink()
         self.assertEqual(self.run_it("--base", "HEAD")[0], 1)
 
+    def test_branch_behind_a_tightened_base(self):
+        self.write(goal())
+        self.commit()
+        git = lambda *a: subprocess.run(["git", "-c", "user.email=e@x", "-c", "user.name=e", *a], cwd=self.dir, check=True, capture_output=True)
+        git("branch", "feature")
+        self.write(goal(limit=7))
+        git("commit", "-qam", "tighten")
+        git("branch", "-m", "trunk")
+        git("checkout", "-q", "feature")
+        self.assertEqual(self.run_it("--base", "trunk")[0], 0)
+        self.write(goal(limit=11))
+        self.assertEqual(self.run_it("--base", "trunk")[0], 1)
+
+    def test_prints_the_exact_number(self):
+        self.write(goal(measure="echo 1234567", limit=1234566))
+        self.assertIn("1234567 (limit 1234566,", self.run_it()[1])
+
     def test_base_without_goals_and_missing_base(self):
         self.commit()
         self.write(goal())

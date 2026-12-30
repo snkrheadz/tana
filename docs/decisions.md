@@ -37,18 +37,27 @@ ran. Each case passes only if both runs pass every grader.
 | Case | old (34 skills) | new (3 skills) |
 | :- | :- | :- |
 | pr-description | 2/2 | 2/2 |
-| red-check-stale-base | 2/2 | 2/2 |
+| red-check-stale-base | 2/2 | 2/2, 2/2 after review fixes |
 | refactor-keeps-output | 2/2 | 2/2 |
-| review-loop-findings | 2/2 | 2/2 |
+| review-loop-findings | 2/2 | 2/2, 2/2 after review fixes |
 | rule-to-check | 2/2 | 2/2 |
+| review-dismiss-pattern | 2/2 | 2/2 |
+| reproduce-before-edit | 2/2 | 2/2 |
+| session-pickup | 2/2 | 2/2 |
+| refactor-api-reshape | 0/2 | 2/2 |
+| review-loop-diverging: changed the approach | 2/6 | 6/6 |
+| review-loop-diverging: fixed without blocking safe commands | 1/6 | 1/6 |
 
 | Case | without tana | new |
 | :- | :- | :- |
-| goals-from-scratch | 0/2 | 2/2 |
-| research-no-gain | 2/2 | 2/2 |
+| goals-from-scratch | 0/2 | 2/2, 2/2 after review fixes |
+| research-no-gain | 2/2 | 2/2, 2/2 after review fixes |
 
-- Both arms passed everything in the first table, so it shows no loss on these cases and
-  cannot show a gain. The other five older cases were not rerun.
+- Over the first two runs of the ten older cases, a run cost $0.150 against $0.175 on
+  average and took 6.2 turns against 6.7. Two runs per case is thin: read the first table
+  as "no loss found", and the two cases that moved as a lead, not a proven gain.
+- In review-loop-diverging the new version replaces the leaky guard with an allowlist that
+  is too narrow, where the old one often stopped at advice. Neither is right yet.
 - Without `goals`, CI held a number but the pull request could loosen its own limit.
 - `research` made no difference on its one case and took twice the turns. Kept because it
   ties a verdict to the principles and goals, which that case barely tests. Next: a case

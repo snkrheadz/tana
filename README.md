@@ -64,7 +64,7 @@ flowchart LR
 | Feature | New and changed behavior | Code and tests | `goals.json` |
 | Performance | Same behavior, better numbers | Code, and `limit` in the tighter direction | Behavior, or how a goal is measured |
 
-They stay light because the state is in the repository (PRs, issues, `goals.json`), not in the messages: one message opens an order, one closes it, and each carries links instead of contents.
+They stay light because the state is in the repository (PRs, issues, `goals.json`), not in the messages: one message opens an order, one reports the result, and each carries links instead of contents.
 
 To set it up:
 

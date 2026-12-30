@@ -39,14 +39,14 @@ Lead with one word, then the evidence.
 
 | Verdict | When |
 | :- | :- |
-| **Adopt** | A goal moved by more than the noise and no other goal crossed its limit |
-| **Reject** | No measurable gain, or it breaks a principle. Remove what you built |
-| **Ask** | The runs are done and what remains is a preference. Give your pick and its cost |
+| **Adopt** | The result you named in step 1 appeared, by more than the noise, no goal crossed its limit, and no principle breaks |
+| **Reject** | No measurable gain. Remove what you built |
+| **Ask** | A real gain that breaks a principle, or what remains is a preference. Give your pick and its cost |
 | **Inconclusive** | The run could not decide. Name the run that would. This is not an adopt |
 
 Mark each statement as observed, inferred, or guessed. Append the claim, the numbers, the
 verdict, and what would reopen it to the project's decision record (`docs/decisions.md`
-unless it has another). If the verdict settles a kind of choice that will come back,
+unless it has another). If someone else owns that record, give them the entry instead. If the verdict settles a kind of choice that will come back,
 propose a line for `docs/principles.md`.
 
 To retest a Claude Code setup (CLAUDE.md, hooks, skills, plugins), follow

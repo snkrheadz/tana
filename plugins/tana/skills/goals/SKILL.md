@@ -50,12 +50,12 @@ python3 scripts/goals.py --base origin/main
 
 It exits 1 when a number crosses its limit, or when the change loosens a limit, changes
 how a goal is measured, or drops a goal. It exits 2 when a goal could not be measured,
-which is not a pass. The base branch must be fetched. It cannot see an edit inside the
+which is not a pass. CI needs the full history (`fetch-depth: 0`). It cannot see an edit inside the
 script that `measure` calls, so review those by hand. Only the user overrides a failure.
 
 ## Use them
 
 - **What next?** The goal furthest from its target, unless the user named something else.
-- **After a win,** move `limit` to the new level in the same PR, so it cannot slip back.
+- **After a win,** move `limit` to the new median plus noise in the same PR, so it cannot slip back.
 - **At target,** stop. Pick another goal rather than polishing this one.
 - **Report** as `name: before -> after (limit, target)`, from runs, never from memory.

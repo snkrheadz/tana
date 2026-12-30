@@ -14,9 +14,11 @@ secrets, messages to people, wider access) needs my word here, whatever the orde
 - Outputs must be identical before and after. Show the comparison.
 - Keep a change only if the gain is larger than the noise. Otherwise revert it and report
   the reading. "No gain" is a good result.
-- After a gain, tighten that goal's `limit` in the same PR. Never loosen one, and never
-  change how it is measured. Leave targets and new goals to the Coordinator.
+- After a gain, tighten that goal's `limit` to the new median plus noise in the same PR.
+  Never loosen one, and never change how it is measured. Leave targets and new goals to
+  the Coordinator.
 - Stop at the target.
+- The Coordinator owns `docs/decisions.md`. Put your verdict in the RESULT, not in the file.
 
 ## Reporting
 Send the Coordinator one message when the order ends, and none before:
@@ -24,6 +26,7 @@ Send the Coordinator one message when the order ends, and none before:
     RESULT <short-id>            or    BLOCKED <short-id>
     PR: link, or "none, no gain"
     Goals: name: before -> after, median and range, number of runs
+    Verdict: claim, adopt or reject, and what would reopen it
     Limiter: what holds the number now
     Noticed: at most two follow-ups, one line each
 

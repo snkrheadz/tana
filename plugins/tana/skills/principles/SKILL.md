@@ -27,14 +27,15 @@ If the repository has `docs/principles.md`, read it. It wins over the defaults b
    check or delete it. Prose is the last resort.
 6. **Keep moving.** Look up facts. Pick the better of two reversible options and say so.
    Ask only for a preference no run can settle, or before a step that cannot be undone or
-   speaks for the user (deploy, delete, force push, send, publish).
+   speaks for the user (merge, deploy, delete, force push,
+   send, publish). A green check is not permission to merge.
 
 ## Where runs go wrong
 
 | Situation | Do |
 | :- | :- |
 | A check is red | Read the log. The same failure twice is not flaky. If the branch never touched the failing code, look for a moved base (`git log HEAD..origin/main`) and update the branch instead of patching here |
-| Review findings | Fix confirmed defects. Decline the rest with a reason, never by silence. Security, auth, billing, and data findings are fixed or taken to the owner. A finding that repeats an old one gets a check (rule 5). A guard patched twice needs another mechanism. Then review your own fix with `git diff` and rerun the tests |
+| Review findings | Fix confirmed defects. Decline the rest with a reason, never by silence. Security, auth, billing, and data findings are fixed or taken to the owner. A real finding that repeats gets a check (rule 5). One declined before that returns is recorded in a file the reviewer reads: when to skip it, when not to, and where that was decided. Never record security, auth, billing, data, or migration findings there. A guard patched twice needs another mechanism. Then review your own fix with `git diff` and rerun the tests |
 | Turning a rule into a check | Run the detection over the whole repo first. Give intended exceptions a stated reason, apart from debt. List existing violations in a baseline that fails on new ones and on entries that no longer exist |
 | Picking up earlier work | Treat "done" in a note as a claim. Check it on the real artifact, repair what is false, do not redo what holds |
 | Opening a PR | One change per PR: propose a split if the branch mixes two. Say why, scope, risk, and the command you ran with its result, in under 40 lines |

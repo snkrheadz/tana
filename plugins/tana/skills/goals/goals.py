@@ -2,7 +2,8 @@
 
 Usage: python3 goals.py [--file goals.json] [--base REF]
 Runs each goal's `measure` command (last output line is the number, median of `runs`).
---base also refuses a change that loosens, re-measures, or drops a goal that REF has.
+--base also refuses a change that loosens, re-measures, or drops a goal that existed where
+this branch left REF.
 Exit 0 = all hold, 1 = a goal is broken or weakened, 2 = something could not be checked.
 """
 import argparse
@@ -73,9 +74,12 @@ def base_goals(ref, path):
     git = lambda *a: subprocess.run(["git", *a], capture_output=True, text=True)
     if git("rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}").returncode:
         raise ValueError(f"base {ref} not found: fetch it first")
-    if not git("ls-tree", "--name-only", ref, "--", path).stdout.strip():
+    fork = git("merge-base", ref, "HEAD").stdout.strip()
+    if not fork:
+        raise ValueError(f"no common commit with {ref}: fetch the full history")
+    if not git("ls-tree", "--name-only", fork, "--", path).stdout.strip():
         return {}
-    shown = git("show", f"{ref}:./{path}")
+    shown = git("show", f"{fork}:./{path}")
     if shown.returncode:
         raise ValueError(shown.stderr.strip())
     return parse(shown.stdout, f"{ref}:{path}")
@@ -111,7 +115,7 @@ def main():
             continue
         bad = crosses(value, g["limit"], g["direction"])
         broken |= bad
-        print(f"{'FAIL ' if bad else 'PASS '} {name}: {value:g} (limit {g['limit']:g}, target {g['target']:g})")
+        print(f"{'FAIL ' if bad else 'PASS '} {name}: {value:.15g} (limit {g['limit']}, target {g['target']})")
     return 1 if broken else 2 if unknown else 0
 
 
