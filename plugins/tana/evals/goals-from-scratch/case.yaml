@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: goals-from-scratch
+tags: [goals]
+context:
+  scaffold_script: fixture.sh

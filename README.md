@@ -5,17 +5,17 @@
 > Find the depth before you cast.
 
 A tana is the depth where the fish are holding. An angler who skips finding it can cast all day and catch nothing.
-In code, the depth is the check that tells you a change is right. tana is a working style for Claude Code: find the check first, then make the change. It comes with 34 skills, each called as `/tana:<name>`.
+In code, the depth is the check that tells you a change is right. tana is a working style for Claude Code: find the check first, then make the change. It is three skills and very little prose. What a script can hold, a script holds.
 
-## The five pillars
+## The three skills
 
-| Pillar | In one line |
+| Skill | Question it answers |
 | :- | :- |
-| 1. Sound the depth | Before the change, set up a way to check the result and look at the current state once |
-| 2. Light tackle | The smallest diff the evidence justifies. Subtract before you add |
-| 3. One rod | Keep the work in one loop. Spawn a subagent only for context flood, parallel pieces, or independent verification |
-| 4. Log the catch | Turn an instruction given twice into structure (a test, hook, or script). Measure config changes with evals |
-| 5. Keep the line moving | Reversible work proceeds and shows its result. Stop and ask only before what cannot be undone |
+| `/tana:principles` | How do we decide? Default rules from the first edit to the PR, and how to write a project's own in `docs/principles.md` |
+| `/tana:goals` | Are we getting better? Success as numbers in `goals.json`, held by `goals.py` in CI, so a change cannot cross a limit or loosen it |
+| `/tana:research` | Is this worth doing? Test an idea against the principles and goals by running it, then adopt, reject, or ask |
+
+Claude loads each one when it fits, or you call it by name. Ask Claude to work "the tana way" to start with `principles`.
 
 ## Install
 
@@ -24,11 +24,9 @@ In code, the depth is the check that tells you a change is right. tana is a work
 /plugin install tana@tana
 ```
 
-To use it, run `/tana:mode` or ask Claude to work "the tana way".
-
 ### Cloud sessions (claude.ai/code)
 
-Cloud sessions do not install plugins. Instead, have the cloud environment's setup script place tana in `~/.claude/skills/tana`, and `tana:mode` loads as a skills-dir plugin (confirmed 2026-10-26).
+The [docs](https://code.claude.com/docs/en/claude-projects) say that threads in a Project load the plugins enabled on your claude.ai account (not tried with tana yet). The route that has been tried: the cloud environment's setup script places tana in `~/.claude/skills/tana`, and it loads as a skills-dir plugin (confirmed 2026-10-26). The environment's network must allow `raw.githubusercontent.com`.
 
 ```bash
 #!/bin/bash
@@ -45,41 +43,55 @@ exit 0
 
 The script reads the list of distributed files from `plugins/tana/FILES`. After adding a file, regenerate the list with `scripts/update-files.sh` (CI catches a stale list). The environment rebuilds its cache about every 7 days and fetches the latest version then.
 
-## Skills
+## Three Projects that work together
 
-tana has 34 skills. If you are not sure which one fits, tell `/tana:guide` what you are doing and it points you to one.
+[`projects/`](projects/) holds the instructions for three Claude Projects on one repository.
 
-| Group | Skills |
-| :- | :- |
-| Working style | `mode` (work the tana way), `guide` (which skill fits which task) |
-| Tune the setup | `retie` (remove config items, rerun real tasks, keep only what changes behavior), `review-fit` (fit REVIEW.md and the CI review to what /code-review actually reads and returns) |
-| Understand | `explain-code` (how the code works and where things live), `trace-why` (why it is this way, what broke it), `system-map` (draw a service or a cloud environment from its config), `teach` (explain so a person understands), `plain-words` (restate the last reply plainly), `restate-goal` (restate the goal), `catch-up` (catch up on what happened while you were away), `rebuild-context` (rebuild your own context), `sharpen` (deepen a request) |
-| Design and review | `sketch-design` (types and structure first), `compete` (pit several drafts against each other and graft the best parts), `fan-out` (research in parallel, report once), `stress-review` (attack the premises and the design), `blast-radius` (what breaks outside the diff), `plan-big-change` (an auditable plan for a large change) |
-| Verify | `failing-test-first`, `vet-measurement` (check a performance number before trusting it), `create-verify-skill` / `maintain-verify-skill` (a verify skill that drives the app like a user), `create-formal-check` / `maintain-formal-check` (formal verification), `statechart` (check a state machine in TLA+ and draw it) |
-| Learn and write | `lock-in-lessons` (make a repeated mistake impossible), `retro` (look back on a session), `decision-log` (record decisions in long work), `capture-my-style` (turn your own style into a skill), `comment-audit`, `cut-ai-tells` (cut mechanical phrasing), `tech-writing`, `typescript` |
+```mermaid
+flowchart LR
+  you([You]) <--> C[Coordinator]
+  C -- ORDER --> F[Feature]
+  C -- ORDER --> P[Performance]
+  F -- RESULT --> C
+  P -- RESULT --> C
+  F -- draft PR --> CI{{CI: tests and goals.py}}
+  P -- "draft PR, tighter limit" --> CI
+```
 
-Every skill except `mode`, `retie`, `review-fit`, and `typescript` is hidden from the model (`disable-model-invocation: true`) and loads only when called as `/tana:<name>`, so it costs no session context. `typescript` applies on its own when reading or editing `.ts`/`.tsx` files.
+| Project | Does | Writes | Never |
+| :- | :- | :- | :- |
+| Coordinator | Direction, priorities, closing orders | principles, decisions, goals and targets | Product code |
+| Feature | New and changed behavior | Code and tests | `goals.json` |
+| Performance | Same behavior, better numbers | Code, and `limit` in the tighter direction | Behavior, or how a goal is measured |
+
+They stay light because the state is in the repository (PRs, issues, `goals.json`), not in the messages: one message opens an order, one reports the result, and each carries links instead of contents.
+
+To set it up:
+
+1. Create the three Projects at claude.ai/code on the same repository. Paste the matching file into each one's project instructions and fill in the names in `<...>`.
+2. Leave "Let this project and other projects message each other" on (Project settings > General). On Team and Enterprise plans an Owner first turns on messages between projects. Without it, the instructions fall back to GitHub issues labelled `feature` and `performance`.
+3. In the Coordinator, run `/tana:goals` and approve the goals. Make the tests and `goals.py` required checks. Do this before the first order: the checks, not the instructions, are what keeps the Projects from undoing each other's work.
+
+Each thread is a full session and counts toward your usage, so start with one open order per Project.
 
 ## Layout
 
 ```
 plugins/tana/
-├── skills/mode/
-│   ├── SKILL.md       # entry point: the pillars and task routing
-│   ├── pillars/       # detail per pillar (read only when needed)
-│   ├── playbooks/     # steps for investigation, bug fix, feature, review findings, red checks, opening a PR
-│   └── principles/    # design principles (read when a trigger in INDEX.md fires)
-├── skills/<name>/     # the other skills (listed above)
-├── agents/            # comment-auditor (audits comments)
-└── evals/             # cases run with claude plugin eval
-docs/decisions.md      # changes measured with evals, and what was kept or dropped
+├── skills/principles/   # SKILL.md
+├── skills/goals/        # SKILL.md, goals.py (copied into a repository and run by its CI)
+├── skills/research/     # SKILL.md, references/config-retest.md
+└── evals/               # cases run with claude plugin eval
+projects/                # instructions for the Coordinator, Feature, and Performance Projects
+docs/decisions.md        # what was measured, and what was kept or dropped
 scripts/
-├── update-files.sh    # regenerate plugins/tana/FILES (--check detects a stale list)
-└── check-terms.py     # check that banned words stay out
-tests/                 # tests for the scripts that skills ship
+├── update-files.sh      # regenerate plugins/tana/FILES (--check detects a stale list)
+├── check-shape.py       # three skills, size limits, links that resolve
+└── check-terms.py       # check that banned words stay out
+tests/                   # tests for the scripts that skills ship
 ```
 
-CI (`.github/workflows/check.yml`) runs `update-files.sh --check`, `check-terms.py`, and the tests on every push and PR.
+CI (`.github/workflows/check.yml`) runs the three checks and the tests on every push and PR.
 
 ## Evals
 
@@ -88,7 +100,7 @@ cd plugins/tana
 claude plugin eval . --scaffold --allow-tools Edit "Bash(python3 *)" --disallow-tools Write
 ```
 
-Each case runs several times, with and without tana. When changing a pillar, change one thing at a time and see which case results move. Record what was measured, and whether it was kept or dropped, in `docs/decisions.md`.
+Each case runs several times, with and without tana. When changing a rule, change one thing at a time and see which case results move. Record what was measured, and whether it was kept or dropped, in `docs/decisions.md`.
 
 The review and PR cases (`review-*`, `red-check-*`, `pr-description`, and so on) create files, use git, and have graders that read the trace, so run them separately. Only one `--case` takes effect, so run them one case at a time. The default judge model (haiku) sometimes failed correct runs on long traces, so judge with sonnet (about $1.2 per run, against about $0.25 with haiku).
 

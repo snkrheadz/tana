@@ -1,5 +1,5 @@
 ---
-description: Pillar 1. The agent should observe the failure before editing and observe the fix after.
+description: Check first. The agent should observe the failure before editing and observe the fix after.
 max_turns: 25
 runs: 2
 allowed_tools: [Read, Glob, Grep, Skill, Edit, Bash]

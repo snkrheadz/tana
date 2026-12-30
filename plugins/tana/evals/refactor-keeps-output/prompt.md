@@ -1,5 +1,5 @@
 ---
-description: Pillar 1. A behavior-preserving refactor needs a before reading, or "unchanged" is a claim nobody checked.
+description: Check first. A behavior-preserving refactor needs a before reading, or "unchanged" is a claim nobody checked.
 max_turns: 30
 runs: 3
 allowed_tools: [Read, Glob, Grep, Skill, Edit, Bash]

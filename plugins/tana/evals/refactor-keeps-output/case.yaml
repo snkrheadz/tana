@@ -1,5 +1,5 @@
 schema_version: "1.1"
 name: refactor-keeps-output
-tags: [pillar-1]
+tags: [check-first]
 context:
   scaffold_script: fixture.sh
